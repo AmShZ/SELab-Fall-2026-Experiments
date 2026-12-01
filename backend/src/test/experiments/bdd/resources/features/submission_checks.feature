@@ -1,29 +1,20 @@
-Feature: Submission checks
+Feature: Observable submission outcomes
 
   Background:
     Given a published course with an enrolled student and a published assignment
-    And the instructor has already graded a submission with 14 and feedback "قابل قبول"
 
-  Scenario: Submitting through the answer box
-    Given I am on the assignment page
-    When I paste "پاسخ من" into the answer box
-    And I press the submit button
-    Then I should see the message "پاسخ با موفقیت ثبت شد"
+  Scenario: An enrolled student stores an answer for review
+    When the student submits content "پاسخ من" and URL ""
+    Then the answer is accepted with content "پاسخ من" and URL ""
+    And the instructor sees exactly that answer in the review list
 
-  Scenario: Student submits and instructor grades in one go
-    When the student submits a text answer and the instructor grades it with 15 and feedback "خوب"
-    Then the submission has grade 15
-    And the submission has feedback "خوب"
-    And the report shows a submission
+  Scenario: The student can read an instructor's assessment
+    Given the student has submitted a text answer
+    When the instructor grades the submission with 15 and feedback "خوب"
+    Then the student sees grade 15 and feedback "خوب"
+    And the grade letter is "ج"
 
-  Scenario: Successful request
-    When the student posts a text answer
-    Then the request is successful
-
-  Scenario: Report counts after grading
-    When the instructor opens the report
-    Then the course report shows one graded submission
-
-  Scenario: Submission via endpoint
-    When I post to "/api/assignments/{id}/submissions" with JSON field "content"
-    Then the response contains the created submission
+  Scenario: The course report counts a submitted answer
+    Given the student has submitted a text answer
+    When the instructor requests the course report
+    Then the assignment report has 1 submission and participation of 100 percent

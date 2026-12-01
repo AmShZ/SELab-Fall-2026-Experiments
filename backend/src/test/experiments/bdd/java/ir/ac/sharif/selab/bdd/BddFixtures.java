@@ -74,4 +74,12 @@ public class BddFixtures {
     public Submission submission(Assignment assignment, AppUser student, String content, String url) {
         return submissions.save(new Submission(assignment, student, content, url));
     }
+    public Assignment assignment(Course course, boolean published, Instant deadline) {
+        Assignment assignment = new Assignment(course,
+                "تکلیف سناریو " + SEQUENCE.incrementAndGet(), "توضیح", deadline);
+        if (published) {
+            assignment.publish();
+        }
+        return assignments.save(assignment);
+    }
 }
