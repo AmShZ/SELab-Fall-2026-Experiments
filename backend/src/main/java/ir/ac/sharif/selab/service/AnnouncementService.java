@@ -4,7 +4,6 @@ import ir.ac.sharif.selab.domain.Announcement;
 import ir.ac.sharif.selab.domain.AppUser;
 import ir.ac.sharif.selab.domain.Course;
 import ir.ac.sharif.selab.domain.CourseStatus;
-import ir.ac.sharif.selab.domain.Enrollment;
 import ir.ac.sharif.selab.domain.Role;
 import ir.ac.sharif.selab.repository.AnnouncementRepository;
 import ir.ac.sharif.selab.repository.EnrollmentRepository;
@@ -15,8 +14,6 @@ import ir.ac.sharif.selab.web.dto.CreateAnnouncementRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -26,15 +23,21 @@ public class AnnouncementService {
     private final EnrollmentRepository enrollments;
     private final CourseService courses;
     private final DemoUserResolver demoUsers;
+    private final EnrolledAudience audience;
+    private final AudienceSummaryFormatter summaryFormatter;
 
     public AnnouncementService(AnnouncementRepository announcements,
                                EnrollmentRepository enrollments,
                                CourseService courses,
-                               DemoUserResolver demoUsers) {
+                               DemoUserResolver demoUsers,
+                               EnrolledAudience audience,
+                               AudienceSummaryFormatter summaryFormatter) {
         this.announcements = announcements;
         this.enrollments = enrollments;
         this.courses = courses;
         this.demoUsers = demoUsers;
+        this.audience = audience;
+        this.summaryFormatter = summaryFormatter;
     }
 
     @Transactional(readOnly = true)
@@ -52,13 +55,7 @@ public class AnnouncementService {
             }
         }
         return announcements.findByCourseIdOrderByCreatedAtDesc(courseId).stream()
-                .map(announcement -> new AnnouncementDto(
-                        announcement.getId(),
-                        announcement.getTitle(),
-                        announcement.getBody(),
-                        announcement.getCreatedAt(),
-                        announcement.getAudienceCount(),
-                        announcement.getAudienceSummary()))
+                .map(this::toDto)
                 .toList();
     }
 
@@ -70,45 +67,33 @@ public class AnnouncementService {
         if (course.getStatus() != CourseStatus.PUBLISHED) {
             throw new BadRequestException("اعلان فقط برای درس منتشرشده ثبت می‌شود");
         }
+        validateRequest(request);
+        List<String> names = audience.namesFor(courseId);
+        Announcement announcement = new Announcement(
+                course,
+                request.title().trim(),
+                request.body().trim(),
+                summaryFormatter.format(names),
+                names.size());
+        return toDto(announcements.save(announcement));
+    }
+
+    private void validateRequest(CreateAnnouncementRequest request) {
         if (request.title() == null || request.title().trim().isEmpty()) {
             throw new BadRequestException("عنوان اعلان الزامی است");
         }
         if (request.body() == null || request.body().trim().isEmpty()) {
             throw new BadRequestException("متن اعلان الزامی است");
         }
-        List<Enrollment> courseEnrollments = enrollments.findByCourseId(courseId);
-        List<String> names = new ArrayList<>();
-        for (Enrollment enrollment : courseEnrollments) {
-            if (enrollment.getStudent() != null && enrollment.getStudent().getFullName() != null) {
-                names.add(enrollment.getStudent().getFullName());
-            }
-        }
-        Collections.sort(names);
-        StringBuilder summary = new StringBuilder();
-        if (names.isEmpty()) {
-            summary.append("هیچ دانشجویی ثبت‌نام نکرده است");
-        } else {
-            summary.append("دانشجویان: ");
-            for (int i = 0; i < names.size(); i++) {
-                if (i > 0) {
-                    summary.append("، ");
-                }
-                summary.append(names.get(i));
-            }
-        }
-        Announcement announcement = new Announcement(
-                course,
-                request.title().trim(),
-                request.body().trim(),
-                summary.toString(),
-                names.size());
-        Announcement saved = announcements.save(announcement);
+    }
+
+    private AnnouncementDto toDto(Announcement announcement) {
         return new AnnouncementDto(
-                saved.getId(),
-                saved.getTitle(),
-                saved.getBody(),
-                saved.getCreatedAt(),
-                saved.getAudienceCount(),
-                saved.getAudienceSummary());
+                announcement.getId(),
+                announcement.getTitle(),
+                announcement.getBody(),
+                announcement.getCreatedAt(),
+                announcement.getAudienceCount(),
+                announcement.getAudienceSummary());
     }
 }

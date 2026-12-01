@@ -46,51 +46,45 @@ public class SubmissionService {
     public SubmissionDto submit(Long assignmentId, Long studentId, String content, String url) {
         AppUser student = demoUsers.requireStudent(studentId);
         Assignment assignment = assignments.findAssignment(assignmentId);
-        Course course = assignment.getCourse();
+        requirePublished(assignment);
+        requireEnrollment(assignment.getCourse(), student);
+        AnswerContent answer = AnswerContent.from(content, url);
+        requireOpenDeadline(assignment);
+        return storeAnswer(assignment, student, answer);
+    }
+
+    private void requirePublished(Assignment assignment) {
         if (assignment.getStatus() != AssignmentStatus.PUBLISHED) {
             throw new BadRequestException("تکلیف منتشر نشده است");
         }
-        if (course.getStatus() != CourseStatus.PUBLISHED) {
+        if (assignment.getCourse().getStatus() != CourseStatus.PUBLISHED) {
             throw new BadRequestException("درس منتشر نشده است");
         }
+    }
+
+    private void requireEnrollment(Course course, AppUser student) {
         if (!enrollments.existsByCourseIdAndStudentId(course.getId(), student.getId())) {
             throw new ForbiddenException("ابتدا در این درس ثبت‌نام کنید");
         }
-        boolean hasContent = content != null && !content.trim().isEmpty();
-        boolean hasUrl = url != null && !url.trim().isEmpty();
-        if (hasContent == hasUrl) {
-            throw new BadRequestException("پاسخ باید متنی یا یک نشانی اینترنتی باشد");
-        }
-        if (hasContent && content.trim().length() > 5000) {
-            throw new BadRequestException("متن پاسخ بیش از حد مجاز است");
-        }
-        if (hasUrl) {
-            String trimmedUrl = url.trim();
-            if (!(trimmedUrl.startsWith("http://") || trimmedUrl.startsWith("https://"))) {
-                throw new BadRequestException("نشانی اینترنتی باید با http یا https شروع شود");
-            }
-            if (trimmedUrl.length() > 2000) {
-                throw new BadRequestException("نشانی اینترنتی بیش از حد مجاز است");
-            }
-        }
+    }
+
+    private void requireOpenDeadline(Assignment assignment) {
         if (assignment.getDueAt() != null && Instant.now().isAfter(assignment.getDueAt())) {
             throw new BadRequestException("مهلت ارسال این تکلیف گذشته است");
         }
-        Submission submission = submissions.findByAssignmentIdAndStudentId(assignmentId, student.getId())
+    }
+
+    private SubmissionDto storeAnswer(Assignment assignment, AppUser student, AnswerContent answer) {
+        Submission existing = submissions.findByAssignmentIdAndStudentId(assignment.getId(), student.getId())
                 .orElse(null);
-        if (submission != null) {
-            if (submission.getGrade() != null) {
-                throw new ConflictException("پاسخ نمره‌دار قابل ویرایش نیست");
-            }
-            submission.updateAnswer(hasContent ? content.trim() : null, hasUrl ? url.trim() : null);
-            return toDto(submission);
+        if (existing == null) {
+            return toDto(submissions.save(new Submission(assignment, student, answer.content(), answer.url())));
         }
-        Submission created = new Submission(
-                assignment,
-                student,
-                hasContent ? content.trim() : null,
-                hasUrl ? url.trim() : null);
-        return toDto(submissions.save(created));
+        if (existing.getGrade() != null) {
+            throw new ConflictException("پاسخ نمره‌دار قابل ویرایش نیست");
+        }
+        existing.updateAnswer(answer.content(), answer.url());
+        return toDto(existing);
     }
 
     @Transactional(readOnly = true)

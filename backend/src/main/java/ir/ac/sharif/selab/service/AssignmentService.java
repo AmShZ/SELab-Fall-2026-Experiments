@@ -45,14 +45,14 @@ public class AssignmentService {
     public List<AssignmentDto> listForCourse(Long courseId, Long userId) {
         AppUser user = demoUsers.require(userId);
         Course course = courses.findCourse(courseId);
-        boolean instructorView = user.getRole() == Role.INSTRUCTOR;
-        if (instructorView && !course.getInstructor().getId().equals(user.getId())) {
-            throw new ForbiddenException("شما به این درس دسترسی ندارید");
+        List<Assignment> ordered = assignments.findByCourseIdOrderByDueAtAsc(courseId);
+        if (user.getRole() == Role.INSTRUCTOR) {
+            requireInstructorAccess(course, user, "شما به این درس دسترسی ندارید");
+            return ordered.stream().map(assignment -> toDto(assignment, user)).toList();
         }
-        boolean enrolled = user.getRole() == Role.STUDENT
-                && enrollments.existsByCourseIdAndStudentId(courseId, user.getId());
-        return assignments.findByCourseIdOrderByDueAtAsc(courseId).stream()
-                .filter(assignment -> visible(assignment, user, instructorView, enrolled, course))
+        boolean enrolled = enrollments.existsByCourseIdAndStudentId(courseId, user.getId());
+        return ordered.stream()
+                .filter(assignment -> enrolled && isPublishedForStudents(assignment))
                 .map(assignment -> toDto(assignment, user))
                 .toList();
     }
@@ -61,20 +61,10 @@ public class AssignmentService {
     public AssignmentDto get(Long assignmentId, Long userId) {
         AppUser user = demoUsers.require(userId);
         Assignment assignment = findAssignment(assignmentId);
-        Course course = assignment.getCourse();
         if (user.getRole() == Role.INSTRUCTOR) {
-            if (!course.getInstructor().getId().equals(user.getId())) {
-                throw new ForbiddenException("شما به این تکلیف دسترسی ندارید");
-            }
+            requireInstructorAccess(assignment.getCourse(), user, "شما به این تکلیف دسترسی ندارید");
         } else {
-            boolean enrolled = enrollments.existsByCourseIdAndStudentId(course.getId(), user.getId());
-            if (course.getStatus() != CourseStatus.PUBLISHED
-                    || assignment.getStatus() != AssignmentStatus.PUBLISHED) {
-                throw new NotFoundException("تکلیف یافت نشد");
-            }
-            if (!enrolled) {
-                throw new ForbiddenException("ابتدا در این درس ثبت‌نام کنید");
-            }
+            requireStudentAccess(assignment, user);
         }
         return toDto(assignment, user);
     }
@@ -113,24 +103,24 @@ public class AssignmentService {
                 .orElseThrow(() -> new NotFoundException("تکلیف یافت نشد"));
     }
 
-    private boolean visible(Assignment assignment,
-                            AppUser user,
-                            boolean instructorView,
-                            boolean enrolled,
-                            Course course) {
-        if (instructorView) {
-            if (!course.getInstructor().getId().equals(user.getId())) {
-                return false;
-            }
-            return true;
+    private void requireInstructorAccess(Course course, AppUser instructor, String message) {
+        if (!course.getInstructor().getId().equals(instructor.getId())) {
+            throw new ForbiddenException(message);
         }
-        if (course.getStatus() != CourseStatus.PUBLISHED) {
-            return false;
+    }
+
+    private boolean isPublishedForStudents(Assignment assignment) {
+        return assignment.getCourse().getStatus() == CourseStatus.PUBLISHED
+                && assignment.getStatus() == AssignmentStatus.PUBLISHED;
+    }
+
+    private void requireStudentAccess(Assignment assignment, AppUser student) {
+        if (!isPublishedForStudents(assignment)) {
+            throw new NotFoundException("تکلیف یافت نشد");
         }
-        if (assignment.getStatus() != AssignmentStatus.PUBLISHED) {
-            return false;
+        if (!enrollments.existsByCourseIdAndStudentId(assignment.getCourse().getId(), student.getId())) {
+            throw new ForbiddenException("ابتدا در این درس ثبت‌نام کنید");
         }
-        return enrolled;
     }
 
     private AssignmentDto toDto(Assignment assignment, AppUser user) {
