@@ -59,6 +59,7 @@ jobs:
           sections = re.split(r"^=== (.+?) ===$", text, flags=re.MULTILINE)
           for title, body in zip(sections[1::2], sections[2::2]):
               message = body.strip().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-              print(f"::notice title={title}::{message}")
+              label = title.replace("%", "%25").replace(",", "%2C").replace(":", "%3A")
+              print(f"::notice title={label}::{message}")
           PY
           exit "$result"

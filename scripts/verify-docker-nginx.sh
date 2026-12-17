@@ -43,9 +43,9 @@ wait "$h2_pid" || true
 h2_pid=
 
 echo '=== Images and startup ==='
-docker build --tag selab-backend:single --file Dockerfile.single .
+docker build --tag selab-backend:single --file Dockerfile.single . >&2
 "${compose[@]}" config --quiet
-"${compose[@]}" up -d --build --wait --wait-timeout 180
+"${compose[@]}" up -d --build --wait --wait-timeout 180 >&2
 docker image inspect selab-backend:single selab-backend:multi --format '{{index .RepoTags 0}} {{.Size}} bytes'
 cache_dir=$(mktemp -d /tmp/selab5-cache.XXXXXX)
 cp -a Dockerfile .dockerignore backend frontend "$cache_dir/"
