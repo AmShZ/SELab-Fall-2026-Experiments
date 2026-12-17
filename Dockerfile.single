@@ -1,0 +1,8 @@
+FROM maven:3.9-eclipse-temurin-17
+WORKDIR /workspace
+COPY backend backend
+COPY frontend frontend
+WORKDIR /workspace/backend
+RUN chmod +x mvnw && ./mvnw -B -DskipTests package
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "target/selab-0.1.0.jar"]
