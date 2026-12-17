@@ -37,6 +37,12 @@ JAR در مرحلهٔ build ساخته می‌شود و فقط JAR به تصوی
 `.dockerignore` فایل‌های محیطی، پوشهٔ `target` و لاگ‌ها را از context
 کنار می‌گذارد.
 
+در اجرای Linux، `docker image inspect` برای تصویر تک‌مرحله‌ای
+۳۷۹٬۳۴۴٬۷۸۶ بایت و برای تصویر چندمرحله‌ای ۱۴۵٬۷۲۰٬۶۷۵ بایت گزارش کرد.
+این اختلاف معادل **۶۱٫۵۹٪ کاهش** است. در ساخت تکراری با تغییر فقط
+`frontend/index.html`، مرحلهٔ `dependency:go-offline` در خروجی `CACHED`
+بود. کپی فرانت‌اند و مرحلهٔ `package` دوباره اجرا شدند.
+
 ## ۳. Compose و PostgreSQL
 
 یک بار `.env.example` را به `.env` کپی کنید و سپس
@@ -190,3 +196,5 @@ gzip برای محتوای متنی و JSON فعال است. پاسخ‌های A
 بررسی‌های HTTP در `scripts/check-docker.py` قرار دارند.
 
 [خروجی اجرای Linux در GitHub Actions](https://github.com/AmShZ/SELab-Fall-2026-Experiments/actions/runs/50155359792)
+
+[اندازهٔ تصویرها و آزمون کش ساخت](https://github.com/AmShZ/SELab-Fall-2026-Experiments/actions/runs/50156675354)
