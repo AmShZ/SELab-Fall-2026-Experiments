@@ -13,6 +13,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 selab \
     && useradd --system --uid 10001 --gid selab --no-create-home selab
+ARG REVISION=local
+ENV REVISION=$REVISION
 WORKDIR /app
 COPY --from=build /workspace/backend/target/selab-0.1.0.jar /app/selab.jar
 ENV JAVA_TOOL_OPTIONS="-XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=55.0"

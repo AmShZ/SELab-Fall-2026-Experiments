@@ -26,6 +26,6 @@ public class InstanceController {
         }
         return ResponseEntity.ok()
                 .header("X-Backend-Instance", instance)
-                .body(Map.of("instance", instance));
+                .body(Map.of("instance", instance, "version", System.getenv().getOrDefault("REVISION", "local")));
     }
 }
