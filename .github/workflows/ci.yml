@@ -102,7 +102,7 @@ jobs:
           mkdir /tmp/prod
           cp docker-compose.prod.yml ci/deploy.py /tmp/prod/
           cd /tmp/prod
-          python -u deploy.py
+          BASE_SHA=c87e8f0e231e8f77c69c03c345b70b73f180f807 FAULT=yes python -u deploy.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:
