@@ -1,0 +1,34 @@
+[
+  {
+    "title": "HTTP 200",
+    "message": "c87e8f0e231e8f77c69c03c345b70b73f180f807 instances=['65dfe89b421c', '751d99bcbd93', 'e5e9084e71cc']"
+  },
+  {
+    "title": "Read through Nginx",
+    "message": "6 CI-364ECB Release check"
+  },
+  {
+    "title": "Healthy",
+    "message": "c87e8f0e231e8f77c69c03c345b70b73f180f807"
+  },
+  {
+    "title": "Snapshot",
+    "message": "{'BACK_TAG': 'c87e8f0e231e8f77c69c03c345b70b73f180f807', 'WEB_TAG': 'c87e8f0e231e8f77c69c03c345b70b73f180f807', 'DB_HOST': 'db'}"
+  },
+  {
+    "title": "HTTP 200",
+    "message": "e2add0a4c01774768f0858e9f0d84c7cfbbd815e instances=['50d6372b7293', '9b78b2245289', 'e8ace6942b74']"
+  },
+  {
+    "title": "Read through Nginx",
+    "message": "6 CI-364ECB Release check"
+  },
+  {
+    "title": "Healthy",
+    "message": "e2add0a4c01774768f0858e9f0d84c7cfbbd815e"
+  },
+  {
+    "title": "Availability",
+    "message": "2 Hz timeout=400ms n=46 failed=35 failure_pct=76.09 downtime_s=18.5 elapsed_s=19.68"
+  }
+]

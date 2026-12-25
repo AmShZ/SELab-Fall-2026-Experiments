@@ -1,0 +1,10 @@
+[
+  {
+    "title": "Unchanged tag",
+    "message": "ghcr.io/amshz/selab-fall-2026-experiments-backend latest sha256:a1cb0460e1365e614d7e7765dadf321b695ecfb465b239c9e3992fb152241f9d"
+  },
+  {
+    "title": "Unchanged tag",
+    "message": "ghcr.io/amshz/selab-fall-2026-experiments-nginx latest sha256:9f77ff81f3f5a3e144bedfdeb40ba58a19a443a29b645c4e54d8c8be50f68c71"
+  }
+]

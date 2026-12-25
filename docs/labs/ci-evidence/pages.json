@@ -1,0 +1,7 @@
+{
+  "url": "https://api.github.com/repos/AmShZ/SELab-Release-Guide/pages",
+  "html_url": "https://amshz.github.io/SELab-Release-Guide/",
+  "build_type": "workflow",
+  "https_enforced": true,
+  "public": true
+}

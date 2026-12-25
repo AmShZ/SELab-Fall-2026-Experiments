@@ -1,0 +1,42 @@
+[
+  {
+    "title": "HTTP 200",
+    "message": "c87e8f0e231e8f77c69c03c345b70b73f180f807 instances=['0a659b985ba5', 'c72f758693a2', 'ca4d034e1612']"
+  },
+  {
+    "title": "Read through Nginx",
+    "message": "6 CI-50ED88 Release check"
+  },
+  {
+    "title": "Healthy",
+    "message": "c87e8f0e231e8f77c69c03c345b70b73f180f807"
+  },
+  {
+    "title": "Snapshot",
+    "message": "{'BACK_TAG': 'c87e8f0e231e8f77c69c03c345b70b73f180f807', 'WEB_TAG': 'c87e8f0e231e8f77c69c03c345b70b73f180f807', 'DB_HOST': 'db'}"
+  },
+  {
+    "title": "Deployment failure",
+    "message": "A backend exited before readiness"
+  },
+  {
+    "title": "HTTP 200",
+    "message": "c87e8f0e231e8f77c69c03c345b70b73f180f807 instances=['7cdcff5c0953', 'e3c179f6c78e', 'fbc448dd4815']"
+  },
+  {
+    "title": "Read through Nginx",
+    "message": "6 CI-50ED88 Release check"
+  },
+  {
+    "title": "Healthy",
+    "message": "c87e8f0e231e8f77c69c03c345b70b73f180f807"
+  },
+  {
+    "title": "Rollback verified",
+    "message": "c87e8f0e231e8f77c69c03c345b70b73f180f807"
+  },
+  {
+    "title": "Availability",
+    "message": "2 Hz timeout=400ms n=66 failed=50 failure_pct=75.76 downtime_s=25.0 elapsed_s=29.77"
+  }
+]

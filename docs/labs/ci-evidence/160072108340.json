@@ -1,0 +1,10 @@
+[
+  {
+    "title": "Registry",
+    "message": "ghcr.io/amshz/selab-fall-2026-experiments-backend tags e2add0a4c01774768f0858e9f0d84c7cfbbd815e latest sha256:f6d811dc74934dbdd5547f25418b156bbd429f71d1c6d77da79e5dcbf6b02a62"
+  },
+  {
+    "title": "Registry",
+    "message": "ghcr.io/amshz/selab-fall-2026-experiments-nginx tags e2add0a4c01774768f0858e9f0d84c7cfbbd815e latest sha256:445d92fd91aedd60907c32791275f1d9265f47f04a246d8e8b5f473647ce4c36"
+  }
+]
