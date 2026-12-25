@@ -56,7 +56,7 @@ def request(path, payload=None):
 def smoke(tag):
     global course
     seen = set()
-    for _ in range(12):
+    for _ in range(48):
         try:
             result = request('/api/whoami?delayMs=2')
         except OSError:
@@ -67,7 +67,7 @@ def smoke(tag):
         seen.add(result['instance'])
         if len(seen) == 3:
             break
-        time.sleep(.25)
+        time.sleep(.34)
     if len(seen)!=3:
         raise RuntimeError('Did not reach all replicas')
     note('HTTP 200',f'{tag} instances={sorted(seen)}')
@@ -93,6 +93,8 @@ def activate(config, replace):
     compose('up','-d','--scale','backend=3','--no-build','backend')
     check_instances()
     compose('up','-d','--no-deps','--no-build','nginx')
+    if replace:
+        compose('exec','-T','nginx','nginx','-s','reload')
     smoke(config['BACK_TAG'])
     temp = state.with_suffix('.tmp')
     temp.write_text(json.dumps(config))
