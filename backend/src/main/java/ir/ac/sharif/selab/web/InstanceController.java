@@ -24,7 +24,7 @@ public class InstanceController {
             Thread.currentThread().interrupt();
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Request interrupted", exception);
         }
-        return ResponseEntity.ok()
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .header("X-Backend-Instance", instance)
                 .body(Map.of("instance", instance, "version", System.getenv().getOrDefault("REVISION", "local")));
     }
