@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -21,7 +21,7 @@ jobs:
       - run: cd backend && bash mvnw -B org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check -Dcheckstyle.config.location=../ci/checkstyle.xml -Dcheckstyle.consoleOutput=true
 
   test-backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -30,7 +30,7 @@ jobs:
         run: |
           export COMPOSE_FILE=docker-compose.yml:ci/db-test.yml
           source ci/database.sh
-          export IT_URL=jdbc:postgresql://localhost:5432/selab
+          export IT_URL=jdbc:postgresql://127.0.0.1:5432/selab
           cd backend
           bash mvnw -B clean test | tee /tmp/test.log
           grep -q 'Tests run: 1, Failures: 0, Errors: 0, Skipped: 0.*PostgresTest' /tmp/test.log
@@ -39,7 +39,7 @@ jobs:
         run: grep -m 4 -E 'ERROR|Caused by:' /tmp/test.log | while read -r line; do echo "::error::$line"; done
 
   test-frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -54,7 +54,7 @@ jobs:
 
   build:
     needs: [lint, test-backend, test-frontend]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
@@ -69,7 +69,7 @@ jobs:
   push:
     if: github.event_name == 'push' && github.ref == 'refs/heads/experiment/ci-cd'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: {contents: read, packages: write}
     steps:
       - uses: actions/checkout@v5
@@ -81,3 +81,31 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - run: bash ci/publish.sh
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/experiment/ci-cd'
+    needs: push
+    runs-on: ubuntu-24.04
+    permissions: {contents: read, packages: read}
+    concurrency:
+      group: lab-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy from registry using configuration only
+        run: |
+          mkdir /tmp/prod
+          cp docker-compose.prod.yml ci/deploy.py /tmp/prod/
+          cd /tmp/prod
+          python -u deploy.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: availability
+          path: /tmp/prod/requests.csv
+          if-no-files-found: ignore
